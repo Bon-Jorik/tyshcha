@@ -150,9 +150,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 buildDefaultDragHandles: false,
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
                 itemCount: _players.length,
-                onReorder: (oldIndex, newIndex) {
+                onReorderItem: (oldIndex, newIndex) {
                   setState(() {
-                    if (newIndex > oldIndex) newIndex -= 1;
                     final item = _players.removeAt(oldIndex);
                     _players.insert(newIndex, item);
                   });
