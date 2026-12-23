@@ -517,9 +517,9 @@ class _TavernPlayerCard extends StatelessWidget {
       opacity: (!player.entered && !isCurrentTurn) ? 0.84 : 1.0,
       child: ForgedCornerFrame(
         showCorners: isCurrentTurn || isWinner,
-        cornerLength: 13,
-        strokeWidth: 1.8,
-        inset: 4,
+        borderRadius: 18,
+        legLength: 9,
+        strokeWidth: 3.0,
         child: Material(
           color: isCurrentTurn ? tavern.surfaceActive : scheme.surface,
           borderRadius: BorderRadius.circular(18),
@@ -528,7 +528,7 @@ class _TavernPlayerCard extends StatelessWidget {
             onTap: onTap,
             onLongPress: onEdit,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(

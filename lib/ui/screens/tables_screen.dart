@@ -256,7 +256,9 @@ class _ActiveTab extends StatelessWidget {
 
         return ForgedCornerFrame(
           showCorners: isSelected,
-          cornerLength: 13,
+          borderRadius: 16,
+          legLength: 8,
+          strokeWidth: 2.8,
           child: Material(
             color: isSelected ? tavern.surfaceActive : scheme.surface,
             borderRadius: BorderRadius.circular(16),
@@ -435,7 +437,9 @@ class _ArchiveTab extends StatelessWidget {
       children: [
         if (leaderboard.isNotEmpty) ...[
           ForgedCornerFrame(
-            cornerLength: 14,
+            borderRadius: 16,
+            legLength: 9,
+            strokeWidth: 2.8,
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(

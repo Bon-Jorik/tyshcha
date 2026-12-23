@@ -49,8 +49,9 @@ class VictoryScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ForgedCornerFrame(
-                  cornerLength: 16,
-                  strokeWidth: 2.0,
+                  borderRadius: 20,
+                  legLength: 10,
+                  strokeWidth: 3.0,
                   child: Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(

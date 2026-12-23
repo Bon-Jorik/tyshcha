@@ -95,42 +95,42 @@ class TavernTexturePainter extends CustomPainter {
   }
 }
 
-/// Decorative forged metal corner brackets with tiny rivets,
-/// echoing the forged iron corners on the wooden dice app icon.
+/// Decorative forged metal corner clasps that follow the card's exact rounded
+/// border radius, echoing the curved forged iron corners on the wooden dice icon.
 class ForgedCornerFrame extends StatelessWidget {
   const ForgedCornerFrame({
     super.key,
     required this.child,
+    this.borderRadius = 18,
     this.cornerColor,
     this.rivetColor,
-    this.cornerLength = 15,
-    this.strokeWidth = 2.0,
-    this.inset = 5,
+    this.legLength = 9,
+    this.strokeWidth = 3.0,
     this.showCorners = true,
   });
 
   final Widget child;
+  final double borderRadius;
   final Color? cornerColor;
   final Color? rivetColor;
-  final double cornerLength;
+  final double legLength;
   final double strokeWidth;
-  final double inset;
   final bool showCorners;
 
   @override
   Widget build(BuildContext context) {
     if (!showCorners) return child;
     final scheme = Theme.of(context).colorScheme;
-    final resolvedCorner = cornerColor ?? scheme.primary.withAlpha(185);
-    final resolvedRivet = rivetColor ?? scheme.primary;
+    final resolvedCorner = cornerColor ?? scheme.primary;
+    final resolvedRivet = rivetColor ?? scheme.primary.withAlpha(220);
 
     return CustomPaint(
       foregroundPainter: _ForgedCornersPainter(
+        borderRadius: borderRadius,
         cornerColor: resolvedCorner,
         rivetColor: resolvedRivet,
-        cornerLength: cornerLength,
+        legLength: legLength,
         strokeWidth: strokeWidth,
-        inset: inset,
       ),
       child: child,
     );
@@ -139,26 +139,30 @@ class ForgedCornerFrame extends StatelessWidget {
 
 class _ForgedCornersPainter extends CustomPainter {
   const _ForgedCornersPainter({
+    required this.borderRadius,
     required this.cornerColor,
     required this.rivetColor,
-    required this.cornerLength,
+    required this.legLength,
     required this.strokeWidth,
-    required this.inset,
   });
 
+  final double borderRadius;
   final Color cornerColor;
   final Color rivetColor;
-  final double cornerLength;
+  final double legLength;
   final double strokeWidth;
-  final double inset;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width < cornerLength * 2.5 || size.height < cornerLength * 2.5) {
-      return;
-    }
+    final minSide = math.min(size.width, size.height);
+    if (minSide < borderRadius * 2 + 4) return;
 
-    final linePaint = Paint()
+    final offset = strokeWidth / 2;
+    final r = math.max(2.0, borderRadius - offset);
+    final maxLeg = math.max(0.0, (minSide / 2) - borderRadius - 4);
+    final leg = math.min(legLength, maxLeg);
+
+    final claspPaint = Paint()
       ..color = cornerColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -169,59 +173,103 @@ class _ForgedCornersPainter extends CustomPainter {
       ..color = rivetColor
       ..style = PaintingStyle.fill;
 
-    final l = cornerLength;
-    final i = inset;
-    final r = size.width - i;
-    final b = size.height - i;
+    final w = size.width;
+    final h = size.height;
+    const diag = 0.70710678; // cos(45 deg)
+    const rivetInset = 3.6;
 
-    // Top-left
+    // Top-left curved clasp
+    final tlCenter = Offset(offset + r, offset + r);
     canvas.drawPath(
       Path()
-        ..moveTo(i, i + l)
-        ..lineTo(i, i)
-        ..lineTo(i + l, i),
-      linePaint,
+        ..moveTo(offset, offset + r + leg)
+        ..lineTo(offset, offset + r)
+        ..arcTo(
+          Rect.fromCircle(center: tlCenter, radius: r),
+          math.pi,
+          math.pi / 2,
+          false,
+        )
+        ..lineTo(offset + r + leg, offset),
+      claspPaint,
     );
-    canvas.drawCircle(Offset(i + 4.2, i + 4.2), 1.5, rivetPaint);
+    canvas.drawCircle(
+      tlCenter + Offset(-r * diag + rivetInset, -r * diag + rivetInset),
+      1.5,
+      rivetPaint,
+    );
 
-    // Top-right
+    // Top-right curved clasp
+    final trCenter = Offset(w - offset - r, offset + r);
     canvas.drawPath(
       Path()
-        ..moveTo(r - l, i)
-        ..lineTo(r, i)
-        ..lineTo(r, i + l),
-      linePaint,
+        ..moveTo(w - offset - r - leg, offset)
+        ..lineTo(w - offset - r, offset)
+        ..arcTo(
+          Rect.fromCircle(center: trCenter, radius: r),
+          -math.pi / 2,
+          math.pi / 2,
+          false,
+        )
+        ..lineTo(w - offset, offset + r + leg),
+      claspPaint,
     );
-    canvas.drawCircle(Offset(r - 4.2, i + 4.2), 1.5, rivetPaint);
+    canvas.drawCircle(
+      trCenter + Offset(r * diag - rivetInset, -r * diag + rivetInset),
+      1.5,
+      rivetPaint,
+    );
 
-    // Bottom-left
+    // Bottom-right curved clasp
+    final brCenter = Offset(w - offset - r, h - offset - r);
     canvas.drawPath(
       Path()
-        ..moveTo(i, b - l)
-        ..lineTo(i, b)
-        ..lineTo(i + l, b),
-      linePaint,
+        ..moveTo(w - offset, h - offset - r - leg)
+        ..lineTo(w - offset, h - offset - r)
+        ..arcTo(
+          Rect.fromCircle(center: brCenter, radius: r),
+          0,
+          math.pi / 2,
+          false,
+        )
+        ..lineTo(w - offset - r - leg, h - offset),
+      claspPaint,
     );
-    canvas.drawCircle(Offset(i + 4.2, b - 4.2), 1.5, rivetPaint);
+    canvas.drawCircle(
+      brCenter + Offset(r * diag - rivetInset, r * diag - rivetInset),
+      1.5,
+      rivetPaint,
+    );
 
-    // Bottom-right
+    // Bottom-left curved clasp
+    final blCenter = Offset(offset + r, h - offset - r);
     canvas.drawPath(
       Path()
-        ..moveTo(r - l, b)
-        ..lineTo(r, b)
-        ..lineTo(r, b - l),
-      linePaint,
+        ..moveTo(offset + r + leg, h - offset)
+        ..lineTo(offset + r, h - offset)
+        ..arcTo(
+          Rect.fromCircle(center: blCenter, radius: r),
+          math.pi / 2,
+          math.pi / 2,
+          false,
+        )
+        ..lineTo(offset, h - offset - r - leg),
+      claspPaint,
     );
-    canvas.drawCircle(Offset(r - 4.2, b - 4.2), 1.5, rivetPaint);
+    canvas.drawCircle(
+      blCenter + Offset(-r * diag + rivetInset, r * diag - rivetInset),
+      1.5,
+      rivetPaint,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _ForgedCornersPainter oldDelegate) {
-    return oldDelegate.cornerColor != cornerColor ||
+    return oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.cornerColor != cornerColor ||
         oldDelegate.rivetColor != rivetColor ||
-        oldDelegate.cornerLength != cornerLength ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.inset != inset;
+        oldDelegate.legLength != legLength ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
 

@@ -74,9 +74,9 @@ class StartScreen extends StatelessWidget {
                             children: [
                               Center(
                                 child: ForgedCornerFrame(
-                                  cornerLength: 16,
-                                  inset: -6,
-                                  strokeWidth: 2.2,
+                                  borderRadius: 24,
+                                  legLength: 8,
+                                  strokeWidth: 3.2,
                                   child: Container(
                                     width: 100,
                                     height: 100,
