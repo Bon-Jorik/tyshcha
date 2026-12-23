@@ -1,3 +1,30 @@
+const List<String> _ruMonthsShort = [
+  'янв',
+  'фев',
+  'мар',
+  'апр',
+  'май',
+  'июн',
+  'июл',
+  'авг',
+  'сен',
+  'окт',
+  'ноя',
+  'дек',
+];
+
+String formatShortDateRu(DateTime dt) {
+  final m = _ruMonthsShort[(dt.month - 1).clamp(0, 11)];
+  final hh = dt.hour.toString().padLeft(2, '0');
+  final mm = dt.minute.toString().padLeft(2, '0');
+  return '${dt.day} $m, $hh:$mm';
+}
+
+String defaultTableTitle(DateTime dt) {
+  final m = _ruMonthsShort[(dt.month - 1).clamp(0, 11)];
+  return 'Стол · ${dt.day} $m';
+}
+
 class RulesConfig {
   const RulesConfig({
     this.samosvalEnabled = false,
@@ -339,6 +366,17 @@ class GameState {
 
   PlayerState? get winner => winnerId == null ? null : playerById(winnerId!);
 
+  PlayerState? get leader {
+    PlayerState? best;
+    for (final p in players) {
+      if (!p.entered) continue;
+      if (best == null || p.score > best.score) {
+        best = p;
+      }
+    }
+    return best;
+  }
+
   PlayerState? playerById(String id) {
     for (final player in players) {
       if (player.id == id) return player;
@@ -357,6 +395,7 @@ class GameState {
 class GameSession {
   const GameSession({
     required this.id,
+    this.title = 'Стол',
     required this.createdAt,
     required this.updatedAt,
     required this.initialPlayers,
@@ -365,6 +404,7 @@ class GameSession {
   });
 
   final String id;
+  final String title;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<PlayerConfig> initialPlayers;
@@ -373,6 +413,7 @@ class GameSession {
 
   GameSession copyWith({
     String? id,
+    String? title,
     DateTime? createdAt,
     DateTime? updatedAt,
     List<PlayerConfig>? initialPlayers,
@@ -381,6 +422,7 @@ class GameSession {
   }) {
     return GameSession(
       id: id ?? this.id,
+      title: title ?? this.title,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       initialPlayers: initialPlayers ?? this.initialPlayers,
@@ -390,8 +432,9 @@ class GameSession {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
+        'version': 2,
         'id': id,
+        'title': title,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'initialPlayers': initialPlayers.map((p) => p.toJson()).toList(),
@@ -402,9 +445,14 @@ class GameSession {
   factory GameSession.fromJson(Map<String, dynamic> json) {
     final rawPlayers = json['initialPlayers'] as List<dynamic>;
     final rawEvents = json['events'] as List<dynamic>? ?? const [];
+    final createdAt = DateTime.parse(json['createdAt'] as String);
+    final rawTitle = (json['title'] as String?)?.trim();
     return GameSession(
       id: json['id'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      title: (rawTitle == null || rawTitle.isEmpty)
+          ? defaultTableTitle(createdAt)
+          : rawTitle,
+      createdAt: createdAt,
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       initialPlayers: rawPlayers
           .map((e) => PlayerConfig.fromJson(e as Map<String, dynamic>))
@@ -415,4 +463,16 @@ class GameSession {
           .toList(),
     );
   }
+}
+
+class PlayerWinStat {
+  const PlayerWinStat({
+    required this.displayName,
+    required this.wins,
+    required this.gamesPlayed,
+  });
+
+  final String displayName;
+  final int wins;
+  final int gamesPlayed;
 }

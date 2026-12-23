@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../engine/models.dart';
 import '../../state/game_controller.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/tavern_decorations.dart';
+import 'tables_screen.dart';
 
 class VictoryScreen extends StatelessWidget {
   const VictoryScreen({super.key, required this.controller});
@@ -13,6 +15,7 @@ class VictoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final state = controller.gameState;
+    final session = controller.session;
     if (state == null || state.winner == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Победа')),
@@ -34,7 +37,7 @@ class VictoryScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'Партия завершена',
+            session?.title ?? 'Партия завершена',
             style: AppTheme.displayHeadingStyle.copyWith(fontSize: 20),
           ),
           automaticallyImplyLeading: false,
@@ -45,51 +48,55 @@ class VictoryScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: scheme.primary, width: 1.6),
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.primary.withAlpha(46),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(Icons.emoji_events, size: 52, color: scheme.primary),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Победил ${winner.name}!',
-                        style: AppTheme.displayHeadingStyle.copyWith(
-                          fontSize: 26,
-                          color: scheme.onSurface,
+                ForgedCornerFrame(
+                  cornerLength: 16,
+                  strokeWidth: 2.0,
+                  child: Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: scheme.primary, width: 1.6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: scheme.primary.withAlpha(46),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Ровно 1000 очков · ходов в партии: ${state.history.length}',
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
-                    ],
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.emoji_events,
+                          size: 52,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Победил ${winner.name}!',
+                          style: AppTheme.displayHeadingStyle.copyWith(
+                            fontSize: 26,
+                            color: scheme.onSurface,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Ровно 1000 очков · ходов: ${state.history.length} · сохранено в архив',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  'ИТОГОВЫЙ СЧЁТ СТОЛА',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
+                const TavernDivider(label: 'ИТОГОВЫЙ СЧЁТ СТОЛА'),
+                const SizedBox(height: 10),
                 Expanded(
                   child: ListView.separated(
                     itemCount: standings.length,
@@ -155,13 +162,14 @@ class VictoryScreen extends StatelessWidget {
                   height: 52,
                   child: FilledButton.icon(
                     onPressed: () async {
+                      TavernHaptics.submit();
                       await controller.startRematch(rotateStarter: true);
                       if (context.mounted) {
                         Navigator.of(context).pop();
                       }
                     },
                     icon: const Icon(Icons.replay),
-                    label: const Text('Реванш'),
+                    label: const Text('Реванш (новый стол)'),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -172,6 +180,7 @@ class VictoryScreen extends StatelessWidget {
                         height: 46,
                         child: OutlinedButton.icon(
                           onPressed: () async {
+                            TavernHaptics.light();
                             await controller.undo();
                             if (context.mounted) {
                               Navigator.of(context).pop();
@@ -186,12 +195,20 @@ class VictoryScreen extends StatelessWidget {
                     Expanded(
                       child: SizedBox(
                         height: 46,
-                        child: OutlinedButton(
+                        child: OutlinedButton.icon(
                           onPressed: () {
-                            Navigator.of(context)
-                                .popUntil((route) => route.isFirst);
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TablesScreen(
+                                  controller: controller,
+                                  initialTabIndex: 1,
+                                ),
+                              ),
+                            );
                           },
-                          child: const Text('На главную'),
+                          icon: const Icon(Icons.emoji_events_outlined,
+                              size: 18),
+                          label: const Text('В архив'),
                         ),
                       ),
                     ),

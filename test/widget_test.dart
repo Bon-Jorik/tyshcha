@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tyshcha/main.dart';
 import 'package:tyshcha/state/game_controller.dart';
@@ -5,7 +6,7 @@ import 'package:tyshcha/storage/game_storage.dart';
 
 void main() {
   testWidgets(
-      'StartScreen -> Setup -> GameScreen (Layout B) -> slide-up keypad -> turn advances',
+      'Create named table -> play turn -> turn rotates -> visible in Tables & Archive',
       (tester) async {
     final controller = GameController(
       storage: InMemoryGameStorage(),
@@ -22,12 +23,13 @@ void main() {
     await tester.tap(find.text('Новая партия'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Начать партию'), findsOneWidget);
-
+    // Enter custom table title
+    await tester.enterText(find.byType(TextField).first, 'На даче');
     await tester.tap(find.text('Начать партию'));
     await tester.pumpAndSettle();
 
-    // Layout B dock shows current player's turn and Skip button
+    // GameScreen shows table title, active turn badge, and bottom dock
+    expect(find.text('На даче'), findsOneWidget);
     expect(find.text('Пропуск'), findsOneWidget);
     expect(find.text('Ход: Игрок 1'), findsOneWidget);
     expect(find.text('ХОДИТ'), findsOneWidget);
@@ -48,5 +50,19 @@ void main() {
     expect(controller.gameState!.players[0].entered, isTrue);
     expect(controller.gameState!.players[0].score, 0);
     expect(controller.gameState!.currentPlayerIndex, 1);
+
+    // Return to StartScreen and verify Tables & Archive shows the saved table
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    final tablesBtn = find.text('Столы и архив (1 · 0)');
+    expect(tablesBtn, findsOneWidget);
+    await tester.ensureVisible(tablesBtn);
+    await tester.tap(tablesBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('На даче'), findsOneWidget);
+    expect(find.text('Активные (1)'), findsOneWidget);
+    expect(find.text('Архив (0)'), findsOneWidget);
   });
 }

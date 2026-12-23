@@ -5,9 +5,11 @@ import '../../state/game_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/manual_edit_dialog.dart';
 import '../widgets/score_numpad.dart';
+import '../widgets/tavern_decorations.dart';
 import 'history_screen.dart';
 import 'rules_screen.dart';
 import 'setup_screen.dart';
+import 'tables_screen.dart';
 import 'victory_screen.dart';
 
 class GameScreen extends StatefulWidget {
@@ -40,6 +42,7 @@ class _GameScreenState extends State<GameScreen> {
       return;
     }
 
+    TavernHaptics.light();
     widget.controller.selectPlayer(targetPlayer.id);
     final result = await showScoreInputSheet(
       context,
@@ -50,12 +53,12 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted) return;
 
     if (result == null) {
-      // Restore selection back to scheduled player if drawer was dismissed
       widget.controller.selectPlayer(state.currentPlayer.id);
       return;
     }
 
     if (result.isSkip) {
+      TavernHaptics.light();
       await widget.controller.submitSkip();
       return;
     }
@@ -63,13 +66,17 @@ class _GameScreenState extends State<GameScreen> {
     final turnResult = await widget.controller.submitScore(result.points);
     if (!mounted) return;
     if (turnResult.outcome?.wasWin ?? false) {
+      TavernHaptics.heavy();
       await _openVictory();
+    } else if (turnResult.isValid) {
+      TavernHaptics.submit();
     }
   }
 
   Future<void> _quickSkipCurrent() async {
     final state = widget.controller.gameState;
     if (state == null || state.isFinished) return;
+    TavernHaptics.light();
     widget.controller.selectPlayer(state.currentPlayer.id);
     await widget.controller.submitSkip();
   }
@@ -83,6 +90,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _openManualEdit(PlayerState player) async {
+    TavernHaptics.light();
     final edited = await showManualEditDialog(context, player: player);
     if (edited == null || !mounted) return;
 
@@ -95,7 +103,48 @@ class _GameScreenState extends State<GameScreen> {
     );
     if (!mounted) return;
     if (result.outcome?.wasWin ?? false) {
+      TavernHaptics.heavy();
       await _openVictory();
+    } else if (result.isValid) {
+      TavernHaptics.submit();
+    }
+  }
+
+  Future<void> _renameCurrentTable() async {
+    final current = widget.controller.session;
+    if (current == null) return;
+    final textController = TextEditingController(text: current.title);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Переименовать стол'),
+        content: TextField(
+          controller: textController,
+          autofocus: true,
+          maxLength: 32,
+          decoration: const InputDecoration(
+            labelText: 'Название стола',
+            border: OutlineInputBorder(),
+            counterText: '',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(context).pop(textController.text.trim()),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    textController.dispose();
+
+    if (newName != null && newName.isNotEmpty) {
+      await widget.controller.renameSession(current.id, newName);
     }
   }
 
@@ -104,8 +153,9 @@ class _GameScreenState extends State<GameScreen> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
+        final session = widget.controller.session;
         final state = widget.controller.gameState;
-        if (state == null) {
+        if (session == null || state == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Партия')),
             body: const Center(child: Text('Нет активной партии')),
@@ -120,22 +170,47 @@ class _GameScreenState extends State<GameScreen> {
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              title: Text(
-                state.isFinished ? 'Партия завершена' : 'Тыща!',
-                style: AppTheme.displayHeadingStyle.copyWith(fontSize: 22),
+              title: GestureDetector(
+                onTap: _renameCurrentTable,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session.title,
+                      style: AppTheme.displayHeadingStyle.copyWith(fontSize: 19),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      state.isFinished
+                          ? 'Архив · победил ${state.winner?.name ?? ''}'
+                          : 'Ходов: ${state.history.length} · нажми для имени',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               actions: [
                 IconButton(
                   tooltip: 'Отменить ход',
                   onPressed: widget.controller.canUndo
-                      ? widget.controller.undo
+                      ? () {
+                          TavernHaptics.light();
+                          widget.controller.undo();
+                        }
                       : null,
                   icon: const Icon(Icons.undo),
                 ),
                 IconButton(
                   tooltip: 'Вернуть ход',
                   onPressed: widget.controller.canRedo
-                      ? widget.controller.redo
+                      ? () {
+                          TavernHaptics.light();
+                          widget.controller.redo();
+                        }
                       : null,
                   icon: const Icon(Icons.redo),
                 ),
@@ -153,6 +228,15 @@ class _GameScreenState extends State<GameScreen> {
                 PopupMenuButton<String>(
                   onSelected: (value) {
                     switch (value) {
+                      case 'tables':
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                TablesScreen(controller: widget.controller),
+                          ),
+                        );
+                      case 'rename':
+                        _renameCurrentTable();
                       case 'rules':
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -160,11 +244,13 @@ class _GameScreenState extends State<GameScreen> {
                           ),
                         );
                       case 'theme':
+                        TavernHaptics.light();
                         widget.controller.toggleTheme();
                       case 'wakelock':
+                        TavernHaptics.light();
                         widget.controller.toggleKeepScreenOn();
                       case 'new_game':
-                        Navigator.of(context).pushReplacement(
+                        Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) =>
                                 SetupScreen(controller: widget.controller),
@@ -173,6 +259,14 @@ class _GameScreenState extends State<GameScreen> {
                     }
                   },
                   itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'tables',
+                      child: Text('Столы и архив'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'rename',
+                      child: Text('Переименовать стол'),
+                    ),
                     const PopupMenuItem(
                       value: 'rules',
                       child: Text('Правила стола'),
@@ -195,7 +289,7 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                     const PopupMenuItem(
                       value: 'new_game',
-                      child: Text('Новая партия'),
+                      child: Text('Новый стол'),
                     ),
                   ],
                 ),
@@ -274,16 +368,38 @@ class _GameScreenState extends State<GameScreen> {
                   child: SafeArea(
                     top: false,
                     child: state.isFinished
-                        ? SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: FilledButton.icon(
-                              onPressed: _openVictory,
-                              icon: const Icon(Icons.emoji_events),
-                              label: Text(
-                                'Итоги: победил ${state.winner?.name ?? ''}',
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 52,
+                                  child: OutlinedButton.icon(
+                                    onPressed: () async {
+                                      TavernHaptics.submit();
+                                      await widget.controller
+                                          .startRematch(rotateStarter: true);
+                                    },
+                                    icon: const Icon(Icons.replay, size: 19),
+                                    label: const Text('Реванш'),
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: 52,
+                                  child: FilledButton.icon(
+                                    onPressed: _openVictory,
+                                    icon: const Icon(Icons.emoji_events),
+                                    label: Text(
+                                      'Итоги: ${state.winner?.name ?? ''}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           )
                         : Row(
                             children: [
@@ -351,30 +467,36 @@ class _TavernPlayerCard extends StatelessWidget {
 
     Widget statusBadge;
     if (isWinner) {
-      statusBadge = _badge('🏆 Победитель', scheme.primary, scheme.onPrimary);
+      statusBadge = _badge(
+        text: '🏆 Победитель',
+        bg: scheme.primary,
+        fg: scheme.onPrimary,
+      );
     } else if (!player.entered) {
       statusBadge = _badge(
-        'Вход 100+',
-        scheme.surfaceContainerHigh,
-        scheme.onSurfaceVariant,
+        text: 'Вход 100+',
+        bg: scheme.surfaceContainerHigh,
+        fg: scheme.onSurfaceVariant,
       );
     } else if (inBarrel && player.barrelProtected) {
       statusBadge = _badge(
-        '🛡 В бочке · выход ≥${player.minPointsToExitBarrel}',
-        tavern.barrelSafeBg,
-        tavern.barrelSafe,
+        leading: BarrelIcon(protected: true, color: tavern.barrelSafe),
+        text: 'В бочке · выход ≥${player.minPointsToExitBarrel}',
+        bg: tavern.barrelSafeBg,
+        fg: tavern.barrelSafe,
       );
     } else if (inBarrel && !player.barrelProtected) {
       statusBadge = _badge(
-        '⚠ Бочка без защиты · ≥${player.minPointsToExitBarrel}',
-        tavern.dangerBg,
-        scheme.error,
+        leading: BarrelIcon(protected: false, color: scheme.error),
+        text: 'Бочка без защиты · ≥${player.minPointsToExitBarrel}',
+        bg: tavern.dangerBg,
+        fg: scheme.error,
       );
     } else if (player.score >= 800) {
       statusBadge = _badge(
-        'До победы: ${1000 - player.score}',
-        tavern.accentSoft,
-        scheme.primary,
+        text: 'До победы: ${1000 - player.score}',
+        bg: tavern.accentSoft,
+        fg: scheme.primary,
       );
     } else {
       statusBadge = Text(
@@ -393,141 +515,149 @@ class _TavernPlayerCard extends StatelessWidget {
 
     return Opacity(
       opacity: (!player.entered && !isCurrentTurn) ? 0.84 : 1.0,
-      child: Material(
-        color: isCurrentTurn ? tavern.surfaceActive : scheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
+      child: ForgedCornerFrame(
+        showCorners: isCurrentTurn || isWinner,
+        cornerLength: 13,
+        strokeWidth: 1.8,
+        inset: 4,
+        child: Material(
+          color: isCurrentTurn ? tavern.surfaceActive : scheme.surface,
           borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          onLongPress: onEdit,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isCurrentTurn ? scheme.primary : scheme.outline,
-                width: isCurrentTurn ? 1.6 : 1,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            onLongPress: onEdit,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: (isCurrentTurn || isWinner)
+                      ? scheme.primary
+                      : scheme.outline,
+                  width: (isCurrentTurn || isWinner) ? 1.5 : 1,
+                ),
+                boxShadow: isCurrentTurn
+                    ? [
+                        BoxShadow(
+                          color: scheme.primary.withAlpha(42),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
-              boxShadow: isCurrentTurn
-                  ? [
-                      BoxShadow(
-                        color: scheme.primary.withAlpha(42),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: isCurrentTurn
-                            ? scheme.primary
-                            : scheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      alignment: Alignment.center,
-                      child: isCurrentTurn
-                          ? Icon(
-                              Icons.casino_outlined,
-                              size: 17,
-                              color: scheme.onPrimary,
-                            )
-                          : Text(
-                              '$orderNumber',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  player.name,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: isCurrentTurn
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
-                                    color: scheme.onSurface,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: isCurrentTurn
+                              ? scheme.primary
+                              : scheme.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        alignment: Alignment.center,
+                        child: isCurrentTurn
+                            ? Icon(
+                                Icons.casino_outlined,
+                                size: 17,
+                                color: scheme.onPrimary,
+                              )
+                            : Text(
+                                '$orderNumber',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
-                              if (isCurrentTurn) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 1.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: tavern.accentSoft,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
                                   child: Text(
-                                    'ХОДИТ',
+                                    player.name,
                                     style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.4,
-                                      color: scheme.primary,
+                                      fontSize: 16,
+                                      fontWeight: isCurrentTurn
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                      color: scheme.onSurface,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (isCurrentTurn) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tavern.accentSoft,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'ХОДИТ',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.4,
+                                        color: scheme.primary,
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          statusBadge,
-                        ],
+                            ),
+                            const SizedBox(height: 3),
+                            statusBadge,
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      player.entered ? '${player.score}' : '—',
-                      style: TextStyle(
-                        fontSize: 28,
-                        height: 1.0,
-                        fontWeight: FontWeight.w800,
-                        color: scoreColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      const SizedBox(width: 8),
+                      Text(
+                        player.entered ? '${player.score}' : '—',
+                        style: TextStyle(
+                          fontSize: 28,
+                          height: 1.0,
+                          fontWeight: FontWeight.w800,
+                          color: scoreColor,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Править вручную',
-                      onPressed: onEdit,
-                      icon: Icon(
-                        Icons.edit_outlined,
-                        size: 18,
-                        color: scheme.onSurfaceVariant,
+                      const SizedBox(width: 4),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Править вручную',
+                        onPressed: onEdit,
+                        icon: Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _ScoreProgressTrack(
-                  progress: progress,
-                  fillColor: progressColor,
-                  trackColor: tavern.trackBackground,
-                  barrelZoneColor: tavern.trackBarrelZone,
-                ),
-              ],
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _ScoreProgressTrack(
+                    progress: progress,
+                    fillColor: progressColor,
+                    trackColor: tavern.trackBackground,
+                    barrelZoneColor: tavern.trackBarrelZone,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -535,20 +665,37 @@ class _TavernPlayerCard extends StatelessWidget {
     );
   }
 
-  Widget _badge(String text, Color bg, Color fg) {
+  Widget _badge({
+    Widget? leading,
+    required String text,
+    required Color bg,
+    required Color fg,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(7),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leading != null) ...[
+            leading,
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

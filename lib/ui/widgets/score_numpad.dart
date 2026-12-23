@@ -4,6 +4,7 @@ import '../../engine/formatter.dart';
 import '../../engine/models.dart';
 import '../../state/game_controller.dart';
 import '../../theme/app_theme.dart';
+import 'tavern_decorations.dart';
 
 class ScoreSheetResult {
   const ScoreSheetResult.score(this.points) : isSkip = false;
@@ -73,6 +74,7 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
 
   void _onDigit(String digit) {
     if (_inputText.length >= 4) return;
+    TavernHaptics.keyTap();
     setState(() {
       _inputText = _inputText == '0' ? digit : '$_inputText$digit';
     });
@@ -80,6 +82,7 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
 
   void _onBackspace() {
     if (_inputText.isEmpty) return;
+    TavernHaptics.keyTap();
     setState(() {
       _inputText = _inputText.substring(0, _inputText.length - 1);
     });
@@ -87,10 +90,12 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
 
   void _onClear() {
     if (_inputText.isEmpty) return;
+    TavernHaptics.keyTap();
     setState(() => _inputText = '');
   }
 
   void _onPreset(_QuickPreset preset) {
+    TavernHaptics.keyTap();
     if (preset.isExact) {
       setState(() => _inputText = '${preset.value}');
       return;
@@ -105,7 +110,12 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
     final p = widget.targetPlayer;
     if (!p.entered) {
       return const [
-        _QuickPreset(label: 'Вход 100', value: 100, isExact: true, highlight: true),
+        _QuickPreset(
+          label: 'Вход 100',
+          value: 100,
+          isExact: true,
+          highlight: true,
+        ),
         _QuickPreset(label: '+50', value: 50),
         _QuickPreset(label: '+100', value: 100),
         _QuickPreset(label: '+150', value: 150),
@@ -341,8 +351,11 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
                   child: SizedBox(
                     height: 48,
                     child: OutlinedButton(
-                      onPressed: () => Navigator.of(context)
-                          .pop(const ScoreSheetResult.skip()),
+                      onPressed: () {
+                        TavernHaptics.light();
+                        Navigator.of(context)
+                            .pop(const ScoreSheetResult.skip());
+                      },
                       child: const Text('Пропуск'),
                     ),
                   ),
@@ -354,8 +367,11 @@ class _ScoreInputSheetState extends State<_ScoreInputSheet> {
                     height: 48,
                     child: FilledButton(
                       onPressed: canSubmit
-                          ? () => Navigator.of(context)
-                              .pop(ScoreSheetResult.score(parsed!))
+                          ? () {
+                              TavernHaptics.submit();
+                              Navigator.of(context)
+                                  .pop(ScoreSheetResult.score(parsed!));
+                            }
                           : null,
                       child: const Text('Записать'),
                     ),

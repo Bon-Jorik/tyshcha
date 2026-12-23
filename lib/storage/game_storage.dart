@@ -48,23 +48,24 @@ class AppPreferences {
       lastRoster: rawRoster
           .map((e) => PlayerConfig.fromJson(e as Map<String, dynamic>))
           .toList(),
-      lastRules:
-          rawRules == null ? const RulesConfig() : RulesConfig.fromJson(rawRules),
+      lastRules: rawRules == null
+          ? const RulesConfig()
+          : RulesConfig.fromJson(rawRules),
     );
   }
 }
 
 abstract class GameStorage {
-  Future<GameSession?> loadActiveGame();
-  Future<void> saveActiveGame(GameSession session);
-  Future<void> clearActiveGame();
+  Future<List<GameSession>> loadSessions();
+  Future<void> saveSessions(List<GameSession> sessions);
 
   Future<AppPreferences> loadPreferences();
   Future<void> savePreferences(AppPreferences preferences);
 }
 
 class JsonFileGameStorage implements GameStorage {
-  static const _activeGameFileName = 'active_game.json';
+  static const _gamesFileName = 'games_v2.json';
+  static const _legacyActiveGameFileName = 'active_game.json';
   static const _prefsFileName = 'preferences.json';
 
   Future<File> _getFile(String name) async {
@@ -86,35 +87,41 @@ class JsonFileGameStorage implements GameStorage {
   }
 
   @override
-  Future<GameSession?> loadActiveGame() async {
+  Future<List<GameSession>> loadSessions() async {
     try {
-      final file = await _getFile(_activeGameFileName);
-      if (!await file.exists()) return null;
-      final raw = await file.readAsString();
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return GameSession.fromJson(decoded);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  Future<void> saveActiveGame(GameSession session) async {
-    final file = await _getFile(_activeGameFileName);
-    final encoded = jsonEncode(session.toJson());
-    await _writeAtomic(file, encoded);
-  }
-
-  @override
-  Future<void> clearActiveGame() async {
-    try {
-      final file = await _getFile(_activeGameFileName);
+      final file = await _getFile(_gamesFileName);
       if (await file.exists()) {
-        await file.delete();
+        final raw = await file.readAsString();
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        final rawList = decoded['sessions'] as List<dynamic>? ?? const [];
+        return rawList
+            .map((e) => GameSession.fromJson(e as Map<String, dynamic>))
+            .toList();
       }
+
+      // One-time migration from v1 single-game storage
+      final legacy = await _getFile(_legacyActiveGameFileName);
+      if (await legacy.exists()) {
+        final raw = await legacy.readAsString();
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        final migrated = [GameSession.fromJson(decoded)];
+        await saveSessions(migrated);
+        return migrated;
+      }
+      return const [];
     } catch (_) {
-      // Ignore cleanup errors
+      return const [];
     }
+  }
+
+  @override
+  Future<void> saveSessions(List<GameSession> sessions) async {
+    final file = await _getFile(_gamesFileName);
+    final payload = {
+      'version': 2,
+      'sessions': sessions.map((s) => s.toJson()).toList(),
+    };
+    await _writeAtomic(file, jsonEncode(payload));
   }
 
   @override
@@ -133,26 +140,20 @@ class JsonFileGameStorage implements GameStorage {
   @override
   Future<void> savePreferences(AppPreferences preferences) async {
     final file = await _getFile(_prefsFileName);
-    final encoded = jsonEncode(preferences.toJson());
-    await _writeAtomic(file, encoded);
+    await _writeAtomic(file, jsonEncode(preferences.toJson()));
   }
 }
 
 class InMemoryGameStorage implements GameStorage {
-  GameSession? _activeGame;
+  List<GameSession> _sessions = const [];
   AppPreferences _preferences = const AppPreferences();
 
   @override
-  Future<GameSession?> loadActiveGame() async => _activeGame;
+  Future<List<GameSession>> loadSessions() async => List.of(_sessions);
 
   @override
-  Future<void> saveActiveGame(GameSession session) async {
-    _activeGame = session;
-  }
-
-  @override
-  Future<void> clearActiveGame() async {
-    _activeGame = null;
+  Future<void> saveSessions(List<GameSession> sessions) async {
+    _sessions = List.of(sessions);
   }
 
   @override

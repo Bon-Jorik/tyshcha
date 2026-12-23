@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/widgets/tavern_decorations.dart';
+
 @immutable
 class TavernColors extends ThemeExtension<TavernColors> {
   const TavernColors({
@@ -246,6 +248,7 @@ class TavernBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tavern = TavernColors.of(context);
+    final theme = Theme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -254,7 +257,13 @@ class TavernBackdrop extends StatelessWidget {
           colors: [tavern.backgroundTop, tavern.backgroundBottom],
         ),
       ),
-      child: child,
+      child: CustomPaint(
+        painter: TavernTexturePainter(
+          isDark: theme.brightness == Brightness.dark,
+          accentColor: theme.colorScheme.primary,
+        ),
+        child: child,
+      ),
     );
   }
 }

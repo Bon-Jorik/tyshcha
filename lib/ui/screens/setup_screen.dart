@@ -4,6 +4,7 @@ import '../../engine/models.dart';
 import '../../engine/rules_engine.dart';
 import '../../state/game_controller.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/tavern_decorations.dart';
 import 'game_screen.dart';
 
 class _EditablePlayer {
@@ -26,6 +27,7 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> {
+  late final TextEditingController _tableTitleController;
   final List<_EditablePlayer> _players = [];
   late bool _samosvalEnabled;
   late bool _requireMultipleOf5;
@@ -34,6 +36,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void initState() {
     super.initState();
+    _tableTitleController = TextEditingController();
     final prefs = widget.controller.preferences;
     _samosvalEnabled = prefs.lastRules.samosvalEnabled;
     _requireMultipleOf5 = prefs.lastRules.requireMultipleOf5;
@@ -52,6 +55,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   void dispose() {
+    _tableTitleController.dispose();
     for (final p in _players) {
       p.dispose();
     }
@@ -60,6 +64,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _addPlayer() {
     if (_players.length >= RulesEngine.maxPlayers) return;
+    TavernHaptics.keyTap();
     setState(() {
       _players.add(
         _EditablePlayer(
@@ -72,6 +77,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _removePlayer(int index) {
     if (_players.length <= RulesEngine.minPlayers) return;
+    TavernHaptics.keyTap();
     setState(() {
       final removed = _players.removeAt(index);
       removed.dispose();
@@ -79,6 +85,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   Future<void> _startGame() async {
+    TavernHaptics.submit();
     final roster = <PlayerConfig>[];
     for (var i = 0; i < _players.length; i++) {
       final raw = _players[i].controller.text.trim();
@@ -91,6 +98,7 @@ class _SetupScreenState extends State<SetupScreen> {
     }
 
     await widget.controller.startNewGame(
+      title: _tableTitleController.text,
       players: roster,
       rules: RulesConfig(
         samosvalEnabled: _samosvalEnabled,
@@ -118,7 +126,7 @@ class _SetupScreenState extends State<SetupScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            'За столом (${_players.length})',
+            'Новый стол (${_players.length})',
             style: AppTheme.displayHeadingStyle.copyWith(fontSize: 20),
           ),
           actions: [
@@ -133,13 +141,39 @@ class _SetupScreenState extends State<SetupScreen> {
         body: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+              child: TextField(
+                controller: _tableTitleController,
+                maxLength: 32,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: 'Название стола',
+                  hintText: 'Например: На даче, Пятница, Семейный…',
+                  helperText: 'Если оставить пустым, поставится дата',
+                  counterText: '',
+                  filled: true,
+                  fillColor: scheme.surface,
+                  prefixIcon:
+                      Icon(Icons.table_restaurant_outlined, color: scheme.primary),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: scheme.outline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: scheme.outline),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Перетаскивайте игроков за ручку слева, чтобы задать порядок хода по кругу.',
+                  'Перетаскивайте игроков за ручку слева — это порядок хода по кругу.',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -148,9 +182,10 @@ class _SetupScreenState extends State<SetupScreen> {
             Expanded(
               child: ReorderableListView.builder(
                 buildDefaultDragHandles: false,
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
                 itemCount: _players.length,
                 onReorderItem: (oldIndex, newIndex) {
+                  TavernHaptics.keyTap();
                   setState(() {
                     final item = _players.removeAt(oldIndex);
                     _players.insert(newIndex, item);
@@ -240,15 +275,20 @@ class _SetupScreenState extends State<SetupScreen> {
                           style: TextStyle(fontSize: 12),
                         ),
                         value: _samosvalEnabled,
-                        onChanged: (v) => setState(() => _samosvalEnabled = v),
+                        onChanged: (v) {
+                          TavernHaptics.keyTap();
+                          setState(() => _samosvalEnabled = v);
+                        },
                       ),
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Только очки, кратные 5'),
                         value: _requireMultipleOf5,
-                        onChanged: (v) =>
-                            setState(() => _requireMultipleOf5 = v),
+                        onChanged: (v) {
+                          TavernHaptics.keyTap();
+                          setState(() => _requireMultipleOf5 = v);
+                        },
                       ),
                       const SizedBox(height: 8),
                       SizedBox(

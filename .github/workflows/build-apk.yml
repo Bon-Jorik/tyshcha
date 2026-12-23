@@ -48,6 +48,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate Android launcher icons
+        run: dart run flutter_launcher_icons
+
       - name: Static analysis
         run: flutter analyze
 
@@ -81,5 +84,5 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           gh release create "$TAG" dist/tyshcha-arm64-v8a.apk dist/tyshcha-universal.apk \
             --title "Тыща! $TAG" \
-            --notes "Тестовая сборка Android APK приложения «Тыща!» (стиль «Стол в корчме»). Для большинства современных Android-телефонов подойдёт \`tyshcha-arm64-v8a.apk\`; если не установится — используйте \`tyshcha-universal.apk\`." \
+            --notes "Тестовая сборка «Тыща!» $TAG: ведение нескольких партий с названиями столов, архив со счётчиком побед («Зал славы») и быстрым реваншем, новая иконка деревянного кубика, кованые уголки, текстура дерева/пергамента, векторная бочка и тактильный отклик. Для современных Android-телефонов качайте \`tyshcha-arm64-v8a.apk\`; запасной вариант — \`tyshcha-universal.apk\`." \
             --prerelease
