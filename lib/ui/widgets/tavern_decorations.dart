@@ -63,8 +63,8 @@ class TavernTexturePainter extends CustomPainter {
       // Alternating plank tone
       final tonePaint = Paint()
         ..color = p.isEven
-            ? Color.fromRGBO(255, 198, 120, 0.032 * k)
-            : Color.fromRGBO(0, 0, 0, 0.15 * k);
+            ? const Color.fromRGBO(255, 198, 120, 0.032 * k)
+            : const Color.fromRGBO(0, 0, 0, 0.15 * k);
       canvas.drawRect(plankRect, tonePaint);
 
       // Vertical wood grain fibers
@@ -79,8 +79,8 @@ class TavernTexturePainter extends CustomPainter {
         }
         final grainPaint = Paint()
           ..color = g.isEven
-              ? Color.fromRGBO(228, 179, 90, 0.085 * k)
-              : Color.fromRGBO(6, 3, 1, 0.28 * k)
+              ? const Color.fromRGBO(228, 179, 90, 0.085 * k)
+              : const Color.fromRGBO(6, 3, 1, 0.28 * k)
           ..style = PaintingStyle.stroke
           ..strokeWidth = g % 3 == 0 ? 1.35 : 0.8;
         canvas.drawPath(path, grainPaint);
@@ -107,12 +107,12 @@ class TavernTexturePainter extends CustomPainter {
       // Plank seam + warm light bevel edge
       if (p > 0) {
         final seamPaint = Paint()
-          ..color = Color.fromRGBO(0, 0, 0, 0.55 * k)
+          ..color = const Color.fromRGBO(0, 0, 0, 0.55 * k)
           ..strokeWidth = 1.6;
         canvas.drawLine(Offset(x0, 0), Offset(x0, h), seamPaint);
 
         final bevelPaint = Paint()
-          ..color = Color.fromRGBO(235, 185, 105, 0.12 * k)
+          ..color = const Color.fromRGBO(235, 185, 105, 0.12 * k)
           ..strokeWidth = 1.0;
         canvas.drawLine(Offset(x0 + 1.5, 0), Offset(x0 + 1.5, h), bevelPaint);
       }
@@ -188,8 +188,8 @@ class TavernTexturePainter extends CustomPainter {
         );
       final fiberPaint = Paint()
         ..color = i % 3 == 0
-            ? Color.fromRGBO(128, 82, 22, 0.24 * k)
-            : Color.fromRGBO(255, 248, 218, 0.42 * k)
+            ? const Color.fromRGBO(128, 82, 22, 0.24 * k)
+            : const Color.fromRGBO(255, 248, 218, 0.42 * k)
         ..style = PaintingStyle.stroke
         ..strokeWidth = i % 4 == 0 ? 1.15 : 0.75;
       canvas.drawPath(path, fiberPaint);
