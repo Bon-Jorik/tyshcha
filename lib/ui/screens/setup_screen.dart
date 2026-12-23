@@ -218,45 +218,48 @@ class _SetupScreenState extends State<SetupScreen> {
                 },
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              decoration: BoxDecoration(
-                color: tavern.drawerBackground,
-                border: Border(top: BorderSide(color: scheme.outline)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SwitchListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Самосвал (555 → 0)'),
-                      subtitle: const Text(
-                        'Обнуляет очки при попадании на 555',
-                        style: TextStyle(fontSize: 12),
+            Material(
+              color: tavern.drawerBackground,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: scheme.outline)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SwitchListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Самосвал (555 → 0)'),
+                        subtitle: const Text(
+                          'Обнуляет очки при попадании на 555',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        value: _samosvalEnabled,
+                        onChanged: (v) => setState(() => _samosvalEnabled = v),
                       ),
-                      value: _samosvalEnabled,
-                      onChanged: (v) => setState(() => _samosvalEnabled = v),
-                    ),
-                    SwitchListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Только очки, кратные 5'),
-                      value: _requireMultipleOf5,
-                      onChanged: (v) => setState(() => _requireMultipleOf5 = v),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 52,
-                      child: FilledButton(
-                        onPressed: _startGame,
-                        child: const Text('Начать партию'),
+                      SwitchListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Только очки, кратные 5'),
+                        value: _requireMultipleOf5,
+                        onChanged: (v) =>
+                            setState(() => _requireMultipleOf5 = v),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 52,
+                        child: FilledButton(
+                          onPressed: _startGame,
+                          child: const Text('Начать партию'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
