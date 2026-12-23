@@ -14,6 +14,7 @@ class VictoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tavern = TavernColors.of(context);
     final state = controller.gameState;
     final session = controller.session;
     if (state == null || state.winner == null) {
@@ -49,24 +50,32 @@ class VictoryScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ForgedCornerFrame(
-                  borderRadius: 20,
-                  legLength: 10,
-                  strokeWidth: 3.0,
+                  claspSize: 32,
+                  protrusion: 3.0,
                   child: Container(
-                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: scheme.primary, width: 1.6),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [tavern.cardActiveTop, tavern.cardActiveBottom],
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: scheme.primary, width: 1.5),
                       boxShadow: [
                         BoxShadow(
-                          color: scheme.primary.withAlpha(46),
+                          color: tavern.cardActiveShadow,
                           blurRadius: 20,
-                          offset: const Offset(0, 6),
+                          offset: const Offset(0, 7),
                         ),
                       ],
                     ),
-                    child: Column(
+                    child: Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        border:
+                            Border(top: BorderSide(color: tavern.cardTopBevel)),
+                      ),
+                      child: Column(
                       children: [
                         Icon(
                           Icons.emoji_events,
@@ -93,6 +102,7 @@ class VictoryScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -110,11 +120,24 @@ class VictoryScreen extends StatelessWidget {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: scheme.surface,
-                          borderRadius: BorderRadius.circular(14),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: index == 0
+                                ? [tavern.cardActiveTop, tavern.cardActiveBottom]
+                                : [tavern.cardTop, tavern.cardBottom],
+                          ),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: index == 0 ? scheme.primary : scheme.outline,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: tavern.cardShadow,
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Row(
                           children: [

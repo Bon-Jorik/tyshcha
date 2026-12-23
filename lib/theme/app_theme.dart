@@ -5,9 +5,13 @@ import '../ui/widgets/tavern_decorations.dart';
 @immutable
 class TavernColors extends ThemeExtension<TavernColors> {
   const TavernColors({
-    required this.backgroundTop,
-    required this.backgroundBottom,
-    required this.surfaceActive,
+    required this.cardTop,
+    required this.cardBottom,
+    required this.cardActiveTop,
+    required this.cardActiveBottom,
+    required this.cardTopBevel,
+    required this.cardShadow,
+    required this.cardActiveShadow,
     required this.barrelSafe,
     required this.barrelSafeBg,
     required this.dangerBg,
@@ -19,9 +23,13 @@ class TavernColors extends ThemeExtension<TavernColors> {
     required this.keySubtleBackground,
   });
 
-  final Color backgroundTop;
-  final Color backgroundBottom;
-  final Color surfaceActive;
+  final Color cardTop;
+  final Color cardBottom;
+  final Color cardActiveTop;
+  final Color cardActiveBottom;
+  final Color cardTopBevel;
+  final Color cardShadow;
+  final Color cardActiveShadow;
   final Color barrelSafe;
   final Color barrelSafeBg;
   final Color dangerBg;
@@ -33,33 +41,41 @@ class TavernColors extends ThemeExtension<TavernColors> {
   final Color keySubtleBackground;
 
   static const dark = TavernColors(
-    backgroundTop: Color(0xFF2B1E14),
-    backgroundBottom: Color(0xFF17110D),
-    surfaceActive: Color(0xFF34261A),
-    barrelSafe: Color(0xFF68B07B),
-    barrelSafeBg: Color(0x2968B07B),
-    dangerBg: Color(0x2EDC5B47),
-    accentSoft: Color(0x29E4B35A),
-    trackBackground: Color(0xFF1C1410),
-    trackBarrelZone: Color(0x38E4B35A),
-    drawerBackground: Color(0xFF211813),
-    keyBackground: Color(0xFF2E221A),
-    keySubtleBackground: Color(0xFF3A2B21),
+    cardTop: Color(0xFF32241A),
+    cardBottom: Color(0xFF271C14),
+    cardActiveTop: Color(0xFF433020),
+    cardActiveBottom: Color(0xFF332317),
+    cardTopBevel: Color(0x29FFE0AA),
+    cardShadow: Color(0x9E000000),
+    cardActiveShadow: Color(0xBA000000),
+    barrelSafe: Color(0xFF6FBC84),
+    barrelSafeBg: Color(0x2E6FBC84),
+    dangerBg: Color(0x30E2634F),
+    accentSoft: Color(0x2EE8BA62),
+    trackBackground: Color(0xFF17100B),
+    trackBarrelZone: Color(0x42E8BA62),
+    drawerBackground: Color(0xFF1B130E),
+    keyBackground: Color(0xFF2E2219),
+    keySubtleBackground: Color(0xFF3A2B20),
   );
 
   static const light = TavernColors(
-    backgroundTop: Color(0xFFFAF2E1),
-    backgroundBottom: Color(0xFFEFE1C6),
-    surfaceActive: Color(0xFFFFF9EE),
-    barrelSafe: Color(0xFF2E7D4A),
-    barrelSafeBg: Color(0x212E7D4A),
-    dangerBg: Color(0x21B83A2A),
-    accentSoft: Color(0x24A96F1E),
-    trackBackground: Color(0xFFE5D6B8),
-    trackBarrelZone: Color(0x3DA96F1E),
-    drawerBackground: Color(0xFFF7ECD8),
-    keyBackground: Color(0xFFFFF9EE),
-    keySubtleBackground: Color(0xFFEBDCC0),
+    cardTop: Color(0xFFFFFDF7),
+    cardBottom: Color(0xFFF7EEDB),
+    cardActiveTop: Color(0xFFFFFFFF),
+    cardActiveBottom: Color(0xFFFDF5E4),
+    cardTopBevel: Color(0xE6FFFFFF),
+    cardShadow: Color(0x364A300C),
+    cardActiveShadow: Color(0x4A4A300C),
+    barrelSafe: Color(0xFF297443),
+    barrelSafeBg: Color(0x24297443),
+    dangerBg: Color(0x24B53626),
+    accentSoft: Color(0x24A56A1A),
+    trackBackground: Color(0xFFE0CEA8),
+    trackBarrelZone: Color(0x40A56A1A),
+    drawerBackground: Color(0xFFEBD6A1),
+    keyBackground: Color(0xFFFFFCF3),
+    keySubtleBackground: Color(0xFFE5CE92),
   );
 
   static TavernColors of(BuildContext context) {
@@ -68,9 +84,13 @@ class TavernColors extends ThemeExtension<TavernColors> {
 
   @override
   TavernColors copyWith({
-    Color? backgroundTop,
-    Color? backgroundBottom,
-    Color? surfaceActive,
+    Color? cardTop,
+    Color? cardBottom,
+    Color? cardActiveTop,
+    Color? cardActiveBottom,
+    Color? cardTopBevel,
+    Color? cardShadow,
+    Color? cardActiveShadow,
     Color? barrelSafe,
     Color? barrelSafeBg,
     Color? dangerBg,
@@ -82,9 +102,13 @@ class TavernColors extends ThemeExtension<TavernColors> {
     Color? keySubtleBackground,
   }) {
     return TavernColors(
-      backgroundTop: backgroundTop ?? this.backgroundTop,
-      backgroundBottom: backgroundBottom ?? this.backgroundBottom,
-      surfaceActive: surfaceActive ?? this.surfaceActive,
+      cardTop: cardTop ?? this.cardTop,
+      cardBottom: cardBottom ?? this.cardBottom,
+      cardActiveTop: cardActiveTop ?? this.cardActiveTop,
+      cardActiveBottom: cardActiveBottom ?? this.cardActiveBottom,
+      cardTopBevel: cardTopBevel ?? this.cardTopBevel,
+      cardShadow: cardShadow ?? this.cardShadow,
+      cardActiveShadow: cardActiveShadow ?? this.cardActiveShadow,
       barrelSafe: barrelSafe ?? this.barrelSafe,
       barrelSafeBg: barrelSafeBg ?? this.barrelSafeBg,
       dangerBg: dangerBg ?? this.dangerBg,
@@ -101,10 +125,15 @@ class TavernColors extends ThemeExtension<TavernColors> {
   TavernColors lerp(ThemeExtension<TavernColors>? other, double t) {
     if (other is! TavernColors) return this;
     return TavernColors(
-      backgroundTop: Color.lerp(backgroundTop, other.backgroundTop, t)!,
-      backgroundBottom:
-          Color.lerp(backgroundBottom, other.backgroundBottom, t)!,
-      surfaceActive: Color.lerp(surfaceActive, other.surfaceActive, t)!,
+      cardTop: Color.lerp(cardTop, other.cardTop, t)!,
+      cardBottom: Color.lerp(cardBottom, other.cardBottom, t)!,
+      cardActiveTop: Color.lerp(cardActiveTop, other.cardActiveTop, t)!,
+      cardActiveBottom:
+          Color.lerp(cardActiveBottom, other.cardActiveBottom, t)!,
+      cardTopBevel: Color.lerp(cardTopBevel, other.cardTopBevel, t)!,
+      cardShadow: Color.lerp(cardShadow, other.cardShadow, t)!,
+      cardActiveShadow:
+          Color.lerp(cardActiveShadow, other.cardActiveShadow, t)!,
       barrelSafe: Color.lerp(barrelSafe, other.barrelSafe, t)!,
       barrelSafeBg: Color.lerp(barrelSafeBg, other.barrelSafeBg, t)!,
       dangerBg: Color.lerp(dangerBg, other.dangerBg, t)!,
@@ -131,29 +160,29 @@ class AppTheme {
 
   static ThemeData dark() {
     const scheme = ColorScheme.dark(
-      primary: Color(0xFFE4B35A),
+      primary: Color(0xFFE8BA62),
       onPrimary: Color(0xFF1B1209),
       secondary: Color(0xFFC89B4E),
       onSecondary: Color(0xFF1B1209),
-      surface: Color(0xFF241B15),
-      onSurface: Color(0xFFF5E9D4),
-      surfaceContainerHigh: Color(0xFF30241C),
-      surfaceContainerHighest: Color(0xFF3D2E23),
-      onSurfaceVariant: Color(0xFFB6A38A),
-      error: Color(0xFFDC5B47),
+      surface: Color(0xFF2D2017),
+      onSurface: Color(0xFFF7ECDA),
+      surfaceContainerHigh: Color(0xFF423123),
+      surfaceContainerHighest: Color(0xFF4F3B2B),
+      onSurfaceVariant: Color(0xFFC2AF95),
+      error: Color(0xFFE2634F),
       onError: Color(0xFFFFF8F6),
-      outline: Color(0xFF3E2E23),
+      outline: Color(0xFF6B5038),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF17110D),
+      scaffoldBackgroundColor: const Color(0xFF130D09),
       extensions: const [TavernColors.dark],
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
-        foregroundColor: Color(0xFFF5E9D4),
+        foregroundColor: Color(0xFFF7ECDA),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -161,7 +190,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
             fontSize: 15.5,
@@ -171,9 +200,9 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFF3E2E23)),
+          side: const BorderSide(color: Color(0xFF6B5038)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
             fontSize: 14.5,
@@ -186,29 +215,29 @@ class AppTheme {
 
   static ThemeData light() {
     const scheme = ColorScheme.light(
-      primary: Color(0xFFA96F1E),
+      primary: Color(0xFFA56A1A),
       onPrimary: Color(0xFFFFFDF8),
       secondary: Color(0xFF8C5B19),
       onSecondary: Color(0xFFFFFDF8),
-      surface: Color(0xFFFBF4E6),
-      onSurface: Color(0xFF271C15),
-      surfaceContainerHigh: Color(0xFFEFE3CB),
-      surfaceContainerHighest: Color(0xFFE5D6B8),
-      onSurfaceVariant: Color(0xFF76614A),
-      error: Color(0xFFB83A2A),
+      surface: Color(0xFFFAF2E1),
+      onSurface: Color(0xFF241912),
+      surfaceContainerHigh: Color(0xFFEFE3C8),
+      surfaceContainerHighest: Color(0xFFE4D3AE),
+      onSurfaceVariant: Color(0xFF6E5434),
+      error: Color(0xFFB53626),
       onError: Colors.white,
-      outline: Color(0xFFD9C6A5),
+      outline: Color(0xFFB89A68),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFFF2E6D0),
+      scaffoldBackgroundColor: const Color(0xFFE9D186),
       extensions: const [TavernColors.light],
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
-        foregroundColor: Color(0xFF271C15),
+        foregroundColor: Color(0xFF241912),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -216,7 +245,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
             fontSize: 15.5,
@@ -226,9 +255,9 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFD9C6A5)),
+          side: const BorderSide(color: Color(0xFFB89A68)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
             fontSize: 14.5,
@@ -247,23 +276,10 @@ class TavernBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tavern = TavernColors.of(context);
-    final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0, -1.0),
-          radius: 1.35,
-          colors: [tavern.backgroundTop, tavern.backgroundBottom],
-        ),
-      ),
-      child: CustomPaint(
-        painter: TavernTexturePainter(
-          isDark: theme.brightness == Brightness.dark,
-          accentColor: theme.colorScheme.primary,
-        ),
-        child: child,
-      ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return CustomPaint(
+      painter: TavernTexturePainter(isDark: isDark),
+      child: child,
     );
   }
 }

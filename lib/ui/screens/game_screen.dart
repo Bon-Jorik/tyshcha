@@ -300,49 +300,67 @@ class _GameScreenState extends State<GameScreen> {
                 if (widget.controller.lastBannerText != null)
                   Container(
                     width: double.infinity,
-                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [tavern.cardTop, tavern.cardBottom],
+                      ),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: scheme.outline),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 1, right: 8),
-                          child: Text(
-                            '✦',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: scheme.primary,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            widget.controller.lastBannerText!,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              height: 1.35,
-                              color: scheme.onSurface,
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: tavern.cardShadow,
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
                         ),
                       ],
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: tavern.cardTopBevel),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1, right: 8),
+                            child: Text(
+                              '✦',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: scheme.primary,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              widget.controller.lastBannerText!,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.35,
+                                color: scheme.onSurface,
+                              ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 Expanded(
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                     itemCount: state.players.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final player = state.players[index];
                       final isScheduled =
@@ -514,40 +532,56 @@ class _TavernPlayerCard extends StatelessWidget {
         : (inBarrel ? scheme.error : scheme.primary);
 
     return Opacity(
-      opacity: (!player.entered && !isCurrentTurn) ? 0.84 : 1.0,
+      opacity: (!player.entered && !isCurrentTurn) ? 0.88 : 1.0,
       child: ForgedCornerFrame(
         showCorners: isCurrentTurn || isWinner,
-        borderRadius: 18,
-        legLength: 9,
-        strokeWidth: 3.0,
-        child: Material(
-          color: isCurrentTurn ? tavern.surfaceActive : scheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            onLongPress: onEdit,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: (isCurrentTurn || isWinner)
-                      ? scheme.primary
-                      : scheme.outline,
-                  width: (isCurrentTurn || isWinner) ? 1.5 : 1,
-                ),
-                boxShadow: isCurrentTurn
-                    ? [
-                        BoxShadow(
-                          color: scheme.primary.withAlpha(42),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null,
+        claspSize: 30,
+        protrusion: 3.0,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isCurrentTurn
+                  ? [tavern.cardActiveTop, tavern.cardActiveBottom]
+                  : [tavern.cardTop, tavern.cardBottom],
+            ),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: (isCurrentTurn || isWinner)
+                  ? scheme.primary
+                  : scheme.outline,
+              width: (isCurrentTurn || isWinner) ? 1.4 : 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isCurrentTurn
+                    ? tavern.cardActiveShadow
+                    : tavern.cardShadow,
+                blurRadius: isCurrentTurn ? 18 : 10,
+                offset: Offset(0, isCurrentTurn ? 7 : 4),
               ),
-              child: Column(
+              if (isCurrentTurn)
+                BoxShadow(
+                  color: scheme.primary.withAlpha(36),
+                  blurRadius: 16,
+                  offset: const Offset(0, 2),
+                ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(4),
+              onTap: onTap,
+              onLongPress: onEdit,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: tavern.cardTopBevel)),
+                ),
+                child: Column(
                 children: [
                   Row(
                     children: [
@@ -660,6 +694,7 @@ class _TavernPlayerCard extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

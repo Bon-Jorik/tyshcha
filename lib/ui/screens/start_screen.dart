@@ -74,28 +74,27 @@ class StartScreen extends StatelessWidget {
                             children: [
                               Center(
                                 child: ForgedCornerFrame(
-                                  borderRadius: 24,
-                                  legLength: 8,
-                                  strokeWidth: 3.2,
+                                  claspSize: 28,
+                                  protrusion: 3.0,
                                   child: Container(
-                                    width: 100,
-                                    height: 100,
+                                    width: 102,
+                                    height: 102,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(24),
+                                      borderRadius: BorderRadius.circular(6),
                                       border: Border.all(
                                         color: scheme.primary,
-                                        width: 1.8,
+                                        width: 1.6,
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: scheme.primary.withAlpha(56),
-                                          blurRadius: 24,
-                                          offset: const Offset(0, 8),
+                                          color: Colors.black.withAlpha(110),
+                                          blurRadius: 18,
+                                          offset: const Offset(0, 7),
                                         ),
                                       ],
                                     ),
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(22),
+                                      borderRadius: BorderRadius.circular(4),
                                       child: Image.asset(
                                         'assets/icon/app_icon.png',
                                         fit: BoxFit.cover,

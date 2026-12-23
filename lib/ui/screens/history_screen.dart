@@ -12,6 +12,7 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tavern = TavernColors.of(context);
     final reversed = history.reversed.toList();
 
     return TavernBackdrop(
@@ -40,9 +41,20 @@ class HistoryScreen extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [tavern.cardTop, tavern.cardBottom],
+                      ),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: scheme.outline),
+                      boxShadow: [
+                        BoxShadow(
+                          color: tavern.cardShadow,
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

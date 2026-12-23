@@ -244,9 +244,9 @@ class _ActiveTab extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       itemCount: sessions.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final s = sessions[index];
         final st = controller.stateForSession(s.id);
@@ -256,25 +256,44 @@ class _ActiveTab extends StatelessWidget {
 
         return ForgedCornerFrame(
           showCorners: isSelected,
-          borderRadius: 16,
-          legLength: 8,
-          strokeWidth: 2.8,
-          child: Material(
-            color: isSelected ? tavern.surfaceActive : scheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => onOpen(s),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isSelected ? scheme.primary : scheme.outline,
-                    width: isSelected ? 1.5 : 1,
-                  ),
+          claspSize: 28,
+          protrusion: 3.0,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isSelected
+                    ? [tavern.cardActiveTop, tavern.cardActiveBottom]
+                    : [tavern.cardTop, tavern.cardBottom],
+              ),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: isSelected ? scheme.primary : scheme.outline,
+                width: isSelected ? 1.4 : 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color:
+                      isSelected ? tavern.cardActiveShadow : tavern.cardShadow,
+                  blurRadius: isSelected ? 16 : 10,
+                  offset: Offset(0, isSelected ? 6 : 4),
                 ),
-                child: Column(
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(4),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(4),
+                onTap: () => onOpen(s),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  decoration: BoxDecoration(
+                    border:
+                        Border(top: BorderSide(color: tavern.cardTopBevel)),
+                  ),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -338,6 +357,7 @@ class _ActiveTab extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         );
@@ -433,21 +453,35 @@ class _ArchiveTab extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       children: [
         if (leaderboard.isNotEmpty) ...[
           ForgedCornerFrame(
-            borderRadius: 16,
-            legLength: 9,
-            strokeWidth: 2.8,
+            claspSize: 28,
+            protrusion: 3.0,
             child: Container(
-              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: scheme.primary.withAlpha(160)),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [tavern.cardActiveTop, tavern.cardActiveBottom],
+                ),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: scheme.primary, width: 1.4),
+                boxShadow: [
+                  BoxShadow(
+                    color: tavern.cardActiveShadow,
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-              child: Column(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: tavern.cardTopBevel)),
+                ),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -524,9 +558,10 @@ class _ArchiveTab extends StatelessWidget {
                   ],
                 ],
               ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           const TavernDivider(label: 'ЗАВЕРШЁННЫЕ ПАРТИИ'),
           const SizedBox(height: 12),
         ],
@@ -569,19 +604,35 @@ class _ArchivedSessionCard extends StatelessWidget {
     final tavern = TavernColors.of(context);
     final winner = state?.winner;
 
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onOpen,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: scheme.outline),
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [tavern.cardTop, tavern.cardBottom],
+        ),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: scheme.outline),
+        boxShadow: [
+          BoxShadow(
+            color: tavern.cardShadow,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          child: Column(
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: onOpen,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tavern.cardTopBevel)),
+            ),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -660,6 +711,7 @@ class _ArchivedSessionCard extends StatelessWidget {
                 ],
               ),
             ],
+          ),
           ),
         ),
       ),

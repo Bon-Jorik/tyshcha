@@ -8,6 +8,7 @@ class RulesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tavern = TavernColors.of(context);
     const items = [
       (
         'Вход в игру (100+)',
@@ -53,9 +54,20 @@ class RulesScreen extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [tavern.cardTop, tavern.cardBottom],
+                ),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: scheme.outline),
+                boxShadow: [
+                  BoxShadow(
+                    color: tavern.cardShadow,
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
